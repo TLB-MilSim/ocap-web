@@ -1,5 +1,5 @@
 /*
- * TLB suite bar — the shared top navigation for hub, docs, cTab, Tac Map, Board and OCAP.
+ * TLB suite bar — the shared top navigation for hub, docs, cTab, Tac Map, Board, OCAP and Settings.
  * The panel draws the same links in its own style (panel/templates/_suite_bar.html).
  *
  * Canonical copy lives in hub/suite/. Apps get a copy via hub/sync-suite.ps1
@@ -13,7 +13,7 @@
  *     <script src="/tlb/tlb-suite-bar.js" data-app="ctab"></script>
  *
  * Attributes on the script tag:
- *   data-app          which app this page belongs to: hub | panel | docs | ctab | tacmap | board | ocap
+ *   data-app          which app this page belongs to: hub | panel | docs | ctab | tacmap | board | ocap | settings
  *   data-theme-owner  "app" when the app applies its own theme on load (Tac Map);
  *                     otherwise the bar applies the saved theme itself.
  *   data-theme-toggle "off" hides the dark/light button, for an app that has
@@ -40,7 +40,8 @@
     { id: 'ctab', label: 'cTab', live: 'https://ctab.tlbmilsim.com/', local: 'http://localhost:5010/' },
     { id: 'tacmap', label: 'Tac Map', live: 'https://tacmap.tlbmilsim.com/', local: 'http://localhost:8080/' },
     { id: 'board', label: 'Board', live: 'https://board.tlbmilsim.com/', local: 'http://localhost:5300/' },
-    { id: 'ocap', label: 'OCAP', live: 'https://ocap.tlbmilsim.com/', local: 'http://localhost:5000/' }
+    { id: 'ocap', label: 'OCAP', live: 'https://ocap.tlbmilsim.com/', local: 'http://localhost:5000/' },
+    { id: 'settings', label: 'Settings', live: 'https://settings.tlbmilsim.com/', local: 'http://localhost:5400/' }
   ];
   var SITE = { label: 'tlbmilsim.com', href: 'https://tlbmilsim.com/' };
   // Shared Discord sign-in service (auth/).
