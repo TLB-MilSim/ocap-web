@@ -245,7 +245,7 @@ export function RecordingSelector(): JSX.Element {
     setRecordings(recs.reverse());
   };
 
-  const handleEditSave = async (id: string, data: { missionName?: string; tag?: string; date?: string }) => {
+  const handleEditSave = async (id: string, data: { missionName?: string; tag?: string; date?: string; hqOnly?: boolean }) => {
     await api.editRecording(id, data);
     setEditingRec(null);
     await refreshRecordings();

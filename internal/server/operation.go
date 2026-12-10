@@ -26,7 +26,7 @@ const (
 
 // operationColumns is the canonical SELECT column list for the operations table.
 // Every query that feeds into scan() must use this exact list.
-const operationColumns = `id, world_name, mission_name, mission_duration, filename, date, tag, storage_format, conversion_status, schema_version, chunk_count, player_count, kill_count, side_composition, player_kill_count, focus_start, focus_end`
+const operationColumns = `id, world_name, mission_name, mission_duration, filename, date, tag, storage_format, conversion_status, schema_version, chunk_count, player_count, kill_count, side_composition, player_kill_count, focus_start, focus_end, COALESCE(hq_only, 0)`
 
 // SideCounts holds per-side breakdown of units, players, casualties, and kills.
 type SideCounts struct {
@@ -62,6 +62,9 @@ type Operation struct {
 	PlayerKillCount  int             `json:"player_kill_count"`
 	FocusStart       *int64          `json:"focusStart"`
 	FocusEnd         *int64          `json:"focusEnd"`
+	// HQOnly hides the recording, and its data files, from everyone but admins
+	// (in "tlb" mode: the ocap.edit role).
+	HQOnly bool `json:"hqOnly"`
 }
 
 type Filter struct {
@@ -318,6 +321,21 @@ func (r *RepoOperation) migration() (err error) {
 		}
 		stmts = append(stmts, `CREATE INDEX IF NOT EXISTS idx_operations_stream_mission_id ON operations(stream_mission_id)`)
 		if err = r.runMigration(15, stmts...); err != nil {
+			return err
+		}
+	}
+
+	if version < 16 {
+		// HQ-only recordings: hidden from viewers, shown to admins.
+		var n int
+		if err = r.db.QueryRow(`SELECT COUNT(*) FROM pragma_table_info('operations') WHERE name = 'hq_only'`).Scan(&n); err != nil {
+			return err
+		}
+		var stmts []string
+		if n == 0 {
+			stmts = append(stmts, `ALTER TABLE operations ADD COLUMN hq_only INTEGER DEFAULT 0`)
+		}
+		if err = r.runMigration(16, stmts...); err != nil {
 			return err
 		}
 	}
@@ -704,6 +722,7 @@ func (*RepoOperation) scan(ctx context.Context, rows *sql.Rows) ([]Operation, er
 			&o.PlayerKillCount,
 			&o.FocusStart,
 			&o.FocusEnd,
+			&o.HQOnly,
 		)
 		if err != nil {
 			return nil, err
@@ -724,7 +743,7 @@ func (r *RepoOperation) GetByID(ctx context.Context, id string) (*Operation, err
 	var sideRaw string
 	err := row.Scan(&op.ID, &op.WorldName, &op.MissionName, &op.MissionDuration,
 		&op.Filename, &op.Date, &op.Tag, &op.StorageFormat, &op.ConversionStatus, &op.SchemaVersion, &op.ChunkCount,
-		&op.PlayerCount, &op.KillCount, &sideRaw, &op.PlayerKillCount, &op.FocusStart, &op.FocusEnd)
+		&op.PlayerCount, &op.KillCount, &sideRaw, &op.PlayerKillCount, &op.FocusStart, &op.FocusEnd, &op.HQOnly)
 	if err != nil {
 		return nil, err
 	}
@@ -742,7 +761,7 @@ func (r *RepoOperation) GetByFilename(ctx context.Context, filename string) (*Op
 	var sideRaw string
 	err := row.Scan(&op.ID, &op.WorldName, &op.MissionName, &op.MissionDuration,
 		&op.Filename, &op.Date, &op.Tag, &op.StorageFormat, &op.ConversionStatus, &op.SchemaVersion, &op.ChunkCount,
-		&op.PlayerCount, &op.KillCount, &sideRaw, &op.PlayerKillCount, &op.FocusStart, &op.FocusEnd)
+		&op.PlayerCount, &op.KillCount, &sideRaw, &op.PlayerKillCount, &op.FocusStart, &op.FocusEnd, &op.HQOnly)
 	if err != nil {
 		return nil, err
 	}
@@ -826,6 +845,16 @@ func (r *RepoOperation) UpdateOperation(ctx context.Context, id int64, missionNa
 	_, err := r.db.ExecContext(ctx,
 		`UPDATE operations SET mission_name = ?, tag = ?, date = ?, focus_start = ?, focus_end = ? WHERE id = ?`,
 		missionName, tag, date, focusStart, focusEnd, id)
+	return err
+}
+
+// SetHQOnly marks an operation as visible to admins only (or clears it).
+func (r *RepoOperation) SetHQOnly(ctx context.Context, id int64, hqOnly bool) error {
+	v := 0
+	if hqOnly {
+		v = 1
+	}
+	_, err := r.db.ExecContext(ctx, `UPDATE operations SET hq_only = ? WHERE id = ?`, v, id)
 	return err
 }
 

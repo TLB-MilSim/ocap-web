@@ -18,6 +18,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -302,6 +303,17 @@ func (h *Handler) GetOperations(c fuego.Context[any, Filter]) ([]Operation, erro
 		return nil, err
 	}
 
+	// HQ-only recordings are listed for admins only.
+	if slices.ContainsFunc(ops, func(op Operation) bool { return op.HQOnly }) && !h.requestIsAdmin(c.Request()) {
+		visible := ops[:0]
+		for _, op := range ops {
+			if !op.HQOnly {
+				visible = append(visible, op)
+			}
+		}
+		ops = visible
+	}
+
 	return ops, nil
 }
 
@@ -317,8 +329,36 @@ func (h *Handler) GetOperation(c ContextNoBody) (*Operation, error) {
 			return nil, fuego.NotFoundError{Err: err, Detail: "recording not found"}
 		}
 	}
+	if op.HQOnly && !h.requestIsAdmin(c.Request()) {
+		return nil, fuego.NotFoundError{Detail: "recording not found"}
+	}
 
 	return op, nil
+}
+
+// requestIsAdmin reports whether the request carries a valid admin token.
+func (h *Handler) requestIsAdmin(r *http.Request) bool {
+	return r != nil && h.jwt != nil && h.isAdmin(r, bearerToken(r))
+}
+
+// hqOnlyDataPath reports whether a /data path belongs to an HQ-only recording.
+// Data lives at "<filename>.json.gz" or under "<filename>/".
+func (h *Handler) hqOnlyDataPath(r *http.Request, relativePath string) bool {
+	seg := strings.TrimPrefix(relativePath, "/")
+	if i := strings.IndexByte(seg, '/'); i >= 0 {
+		seg = seg[:i]
+	}
+	for _, suffix := range []string{".json.gz", ".gz", ".json"} {
+		if trimmed, ok := strings.CutSuffix(seg, suffix); ok {
+			seg = trimmed
+			break
+		}
+	}
+	if seg == "" || h.repoOperation == nil {
+		return false
+	}
+	op, err := h.repoOperation.GetByFilename(r.Context(), seg)
+	return err == nil && op.HQOnly
 }
 
 func (h *Handler) GetWorlds(c ContextNoBody) ([]WorldInfo, error) {
@@ -547,6 +587,14 @@ func (h *Handler) GetData(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		http.NotFound(w, r)
 		return
+	}
+	if h.hqOnlyDataPath(r, relativePath) {
+		if !h.requestIsAdmin(r) {
+			http.NotFound(w, r)
+			return
+		}
+		// Never let a shared cache keep an HQ-only file.
+		w.Header().Set("Cache-Control", "private, max-age=3600")
 	}
 	absolutePath := filepath.Join(h.setting.Data, relativePath)
 

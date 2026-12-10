@@ -73,6 +73,7 @@ describe("EditModal", () => {
       missionName: "Op Lightning",
       tag: "TvT",
       date: expectedDateUTC,
+      hqOnly: false,
     });
   });
 
@@ -99,6 +100,7 @@ describe("EditModal", () => {
       missionName: "Op Thunder",
       tag: "CustomTag",
       date: expectedDateUTC,
+      hqOnly: false,
     });
   });
 
@@ -118,6 +120,18 @@ describe("EditModal", () => {
     expect(onSave).toHaveBeenCalledWith("42", expect.objectContaining({
       date: expectedDateUTC,
     }));
+  });
+
+  it("sends hqOnly when the HQ only box is ticked", () => {
+    const onSave = vi.fn();
+    const { container, getByTestId } = render(() => (
+      <I18nProvider locale="en">
+        <EditModal rec={{ ...mockRec, hqOnly: false }} tags={[]} onClose={() => {}} onSave={onSave} />
+      </I18nProvider>
+    ));
+    fireEvent.click(getByTestId("hq-only"));
+    fireEvent.submit(container.querySelector("form")!);
+    expect(onSave).toHaveBeenCalledWith("42", expect.objectContaining({ hqOnly: true }));
   });
 });
 

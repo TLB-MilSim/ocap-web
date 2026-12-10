@@ -276,3 +276,23 @@
   cursor: not-allowed;
 }
 
+
+.hqOnlyToggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  color: var(--text-primary);
+}
+
+.hqOnlyToggle input {
+  margin-top: 3px;
+  accent-color: var(--accent-primary);
+}
+
+.hqOnlyToggle small {
+  display: block;
+  color: var(--text-dim);
+  font-size: var(--font-size-sm);
+  margin-top: 2px;
+}

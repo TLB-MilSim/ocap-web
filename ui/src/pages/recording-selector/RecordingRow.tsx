@@ -42,7 +42,12 @@ export function RecordingRow(props: {
           <GlobeIcon />
         </div>
         <div class={styles.rowMissionInfo}>
-          <div class={styles.rowMissionName}>{props.rec.missionName}</div>
+          <div class={styles.rowMissionName}>
+            <Show when={props.rec.hqOnly}>
+              <span class={styles.hqOnlyBadge} title="Only HQ can see this recording">HQ only</span>
+            </Show>
+            {props.rec.missionName}
+          </div>
           <div class={styles.rowMapName}>
             {props.worldDisplayName ?? props.rec.worldName}
             <Show when={props.worldDisplayName && props.worldDisplayName !== props.rec.worldName}>

@@ -26,6 +26,9 @@ type editOperationRequest struct {
 
 	hasFocusStart bool
 	hasFocusEnd   bool
+
+	// HQOnly is nil when the field is absent (don't change).
+	HQOnly *bool `json:"-"`
 }
 
 // parseFocusField parses a nullable int64 from a json.RawMessage that is known to be present.
@@ -67,6 +70,14 @@ func decodeEditRequest(r *http.Request) (editOperationRequest, error) {
 		if err := json.Unmarshal(v, &req.Date); err != nil {
 			return req, fmt.Errorf("invalid date: %w", err)
 		}
+	}
+
+	if v, ok := rawMap["hqOnly"]; ok {
+		var b bool
+		if err := json.Unmarshal(v, &b); err != nil {
+			return req, fmt.Errorf("invalid hqOnly: %w", err)
+		}
+		req.HQOnly = &b
 	}
 
 	// Track focus field presence (key exists in JSON, even if value is null)
@@ -138,6 +149,13 @@ func (h *Handler) EditOperation(c ContextNoBody) (*Operation, error) {
 
 	if err := h.repoOperation.UpdateOperation(c.Context(), id, name, tag, date, focusStart, focusEnd); err != nil {
 		return nil, err
+	}
+
+	if req.HQOnly != nil {
+		if err := h.repoOperation.SetHQOnly(c.Context(), id, *req.HQOnly); err != nil {
+			return nil, err
+		}
+		current.HQOnly = *req.HQOnly
 	}
 
 	current.MissionName = name

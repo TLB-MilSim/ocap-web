@@ -127,6 +127,7 @@ interface RawRecording {
   side_composition?: Record<string, { players: number; units: number; dead: number; kills: number }>;
   focusStart?: number;
   focusEnd?: number;
+  hqOnly?: boolean;
 }
 
 function mapRecording(raw: RawRecording): Recording {
@@ -148,6 +149,7 @@ function mapRecording(raw: RawRecording): Recording {
     sideComposition: raw.side_composition,
     focusStart: raw.focusStart ?? undefined,
     focusEnd: raw.focusEnd ?? undefined,
+    hqOnly: raw.hqOnly ? true : undefined,
   };
 }
 
@@ -468,7 +470,7 @@ export class ApiClient {
 
   async editRecording(
     id: string,
-    data: { missionName?: string; tag?: string; date?: string; focusStart?: number | null; focusEnd?: number | null },
+    data: { missionName?: string; tag?: string; date?: string; focusStart?: number | null; focusEnd?: number | null; hqOnly?: boolean },
   ): Promise<Recording> {
     const raw = await this.requestJson<RawRecording>(
       `${this.baseUrl}/api/v1/operations/${encodeURIComponent(id)}`,

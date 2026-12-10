@@ -681,6 +681,8 @@ export interface Recording {
   sideComposition?: Record<string, { players: number; units: number; dead: number; kills: number }>;
   focusStart?: number;
   focusEnd?: number;
+  /** Visible to HQ (admins) only. */
+  hqOnly?: boolean;
 }
 
 /** Per-world map configuration (from map.json). */

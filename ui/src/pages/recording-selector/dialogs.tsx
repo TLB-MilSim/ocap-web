@@ -13,11 +13,12 @@ export function EditModal(props: {
   rec: Recording;
   tags: string[];
   onClose: () => void;
-  onSave: (id: string, data: { missionName?: string; tag?: string; date?: string }) => void;
+  onSave: (id: string, data: { missionName?: string; tag?: string; date?: string; hqOnly?: boolean }) => void;
 }): JSX.Element {
   const { t } = useI18n();
   const tagListId = createUniqueId();
 const [name, setName] = createSignal(props.rec.missionName);
+const [hqOnly, setHqOnly] = createSignal(props.rec.hqOnly ?? false);
 const [tag, setTag] = createSignal(props.rec.tag ?? "");
 const [date, setDate] = createSignal(isoToLocalInput(props.rec.date));
 
@@ -27,6 +28,7 @@ const [date, setDate] = createSignal(isoToLocalInput(props.rec.date));
       missionName: name(),
       tag: tag() || undefined,
       date: localInputToIso(date()),
+      hqOnly: hqOnly(),
     });
   };
 
@@ -108,6 +110,23 @@ const [date, setDate] = createSignal(isoToLocalInput(props.rec.date));
                 class={ui.input}
                 style={{ "color-scheme": "dark" }}
               />
+            </div>
+
+            {/* Visibility */}
+            <div class={styles.editField}>
+              <span class={styles.editLabel}>Visibility</span>
+              <label class={styles.hqOnlyToggle}>
+                <input
+                  type="checkbox"
+                  data-testid="hq-only"
+                  checked={hqOnly()}
+                  onChange={(e) => setHqOnly(e.currentTarget.checked)}
+                />
+                <span>
+                  HQ only
+                  <small>Hidden from members. Only HQ can see and replay it.</small>
+                </span>
+              </label>
             </div>
           </div>
 
