@@ -1,0 +1,75 @@
+# Builds the TLB OCAP image (slim variant, as on the server) and pushes it to GHCR,
+# so Portainer can run it. Tags: sha-<short commit> (what the Container Manager
+# deploys) and tlb. Upstream's build.yml only runs on main and is left as it is.
+# See TLB-Container-Manager docs/adr/001-portainer-stacks-with-ci-images.md.
+name: TLB OCAP image
+
+on:
+  push:
+    branches: [tlb]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: tlb-ocap-image
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/tlb-milsim/tlb-ocap
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=sha,prefix=sha-
+            type=ref,event=branch
+          labels: |
+            org.opencontainers.image.title=TLB OCAP
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          build-args: |
+            VARIANT=slim
+            build_version=tlb
+            build_commit=${{ github.sha }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # One image per push, no attestation manifests: keeps the registry small.
+          provenance: false
+          sbom: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  cleanup:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      # Keep the 10 newest images; older ones can no longer be rolled back to.
+      - uses: actions/delete-package-versions@v5
+        with:
+          package-name: tlb-ocap
+          package-type: container
+          min-versions-to-keep: 10
