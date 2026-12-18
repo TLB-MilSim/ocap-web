@@ -13,7 +13,7 @@
  *     <script src="/tlb/tlb-suite-bar.js" data-app="ctab"></script>
  *
  * Attributes on the script tag:
- *   data-app          which app this page belongs to: hub | panel | docs | ctab | tacmap | board | ocap | settings | mods
+ *   data-app          which app this page belongs to: hub | panel | docs | ctab | tacmap | board | ocap | settings | mods | admin
  *   data-theme-owner  "app" when the app applies its own theme on load (Tac Map);
  *                     otherwise the bar applies the saved theme itself.
  *   data-theme-toggle "off" hides the dark/light button, for an app that has
@@ -44,6 +44,8 @@
     { id: 'settings', label: 'Settings', live: 'https://settings.tlbmilsim.com/', local: 'http://localhost:5400/' },
     { id: 'mods', label: 'Mods', live: 'https://mods.tlbmilsim.com/modpack', local: 'https://mods.tlbmilsim.com/modpack' }
   ];
+  // admin.tlbmilsim.com (TLB-Container-Manager), only for the few members on its list. Not in APPS, which the hub shows as tiles.
+  var ADMIN = { id: 'admin', label: 'Admin', live: 'https://admin.tlbmilsim.com/', local: 'https://admin.tlbmilsim.com/' };
   var SITE = { label: 'tlbmilsim.com', href: 'https://tlbmilsim.com/' };
   // Shared Discord sign-in service (auth/).
   var AUTH = { live: 'https://auth.tlbmilsim.com/', local: 'http://localhost:5100/' };
@@ -64,6 +66,11 @@
     } catch (e) {
       return null;
     }
+  }
+
+  // The admin site sets tlb_admin when it lets a member in. Display only: the site checks its own list every time.
+  function hasAdmin() {
+    return /(?:^|;\s*)tlb_admin=1(?:;|$)/.test(document.cookie);
   }
 
   // Signed in to TLB, but the account isn't finished yet (Steam not linked): the
@@ -157,7 +164,7 @@
   }
 
   var hub = APPS[0];
-  var links = APPS.map(function (app) {
+  var links = APPS.concat(user && hasAdmin() ? ADMIN : []).map(function (app) {
     var current = app.id === currentApp ? ' aria-current="page"' : '';
     return '<a class="tlb-sb-link" href="' + escape(urlFor(app)) + '"' + current + '>' + escape(app.label) + '</a>';
   }).join('');

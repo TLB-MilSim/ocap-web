@@ -194,6 +194,14 @@
 }
 .tlb-sb-account-menu a:hover { color: var(--text, #EDEAE4); background: var(--surface-hover, #221F1B); }
 
+/* Small laptops: ten links and a long name don't fit side by side. The name is
+   also in the account menu. */
+@media (max-width: 1240px) {
+  .tlb-sb-link { padding: 0 .55rem; }
+  .tlb-sb-link[aria-current="page"]::after { left: .55rem; right: .55rem; }
+  .tlb-sb-user-name { display: none; }
+}
+
 /* Phones: links move into a drop-down panel */
 @media (max-width: 1040px) {
   .tlb-sb { gap: .75rem; padding: 0 .5rem 0 1rem; }
