@@ -4,6 +4,7 @@ import { useNavigate } from "@solidjs/router";
 import { ApiClient, getAuthToken } from "../../data/apiClient";
 import { useAuth } from "../../hooks/useAuth";
 import { useI18n } from "../../hooks/useLocale";
+import { SubHeader } from "../../components/SubHeader";
 import type { ToolSet, HealthCheck, MapInfo } from "./types";
 import { useMapToolEvents } from "./useMapToolEvents";
 import { StatusStrip } from "./components";
@@ -13,7 +14,6 @@ import { MapDetail } from "./MapDetail";
 import { ImportDialog, DeleteConfirm } from "./dialogs";
 import { totalDiskMB } from "./helpers";
 import {
-  ArrowLeftIcon,
   SearchIcon,
   PaletteIcon,
   GridIcon,
@@ -168,20 +168,7 @@ export function MapManager(): JSX.Element {
   return (
     <div class={styles.page}>
       {/* Header */}
-      <header class={styles.header}>
-        <div class={styles.headerTop}>
-          <div class={styles.headerLeft}>
-            <button class={styles.backBtn} title={t("back_to_recordings")} onClick={() => navigate("/")}>
-              <ArrowLeftIcon size={16} />
-            </button>
-            <div>
-              <div class={styles.headerTitleRow}>
-                <span class={styles.headerTitle}>OCAP</span>
-                <span class={styles.headerSubtitle}>Map Tool</span>
-              </div>
-            </div>
-          </div>
-          <div class={styles.headerRight}>
+      <SubHeader page="Map Tool" backTitle={t("back_to_recordings")}>
             <Show when={authenticated()}>
               <button
                 class={styles.importBtn}
@@ -198,9 +185,8 @@ export function MapManager(): JSX.Element {
                 <PaletteIcon size={12} /> {t("mm_restyle_all")}
               </button>
             </Show>
-          </div>
-        </div>
-
+      </SubHeader>
+      <div class={styles.header}>
         <Show when={!loading()}>
           {/* Status strip — tools | active job | jobs */}
           <StatusStrip tools={tools()} health={health()} jobs={jobs()} onCancel={handleCancelJob} />
@@ -272,7 +258,7 @@ export function MapManager(): JSX.Element {
             <span class={styles.mapCount}>{filteredMaps().length}</span>
           </div>
         </Show>
-      </header>
+      </div>
 
       <Show when={!loading()}>
         {/* Main content */}

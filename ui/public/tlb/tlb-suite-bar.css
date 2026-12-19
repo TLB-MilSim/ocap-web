@@ -4,8 +4,13 @@
  * .tlb-sb and resets what Bootstrap / app-wide element styles would add.
  * Each token has a Warm Instrument fallback so the bar renders correctly in an
  * app that defines only some of them.
+ *
+ * Sizes are in px, not rem: the sites have different base text sizes, and the
+ * bar must be exactly the same on all of them.
+ *
+ * Below it: .tlb-sub, the second bar with a site's own name, pages and actions.
  */
-:root { --tlb-bar-h: 46px; }
+:root { --tlb-bar-h: 46px; --tlb-sub-h: 46px; }
 
 .tlb-sb {
   position: sticky;
@@ -13,10 +18,12 @@
   z-index: 2000; /* above Leaflet panes and controls (≤ 1000) */
   display: flex;
   align-items: center;
-  gap: 1.25rem;
+  gap: 20px;
   box-sizing: border-box;
   height: var(--tlb-bar-h);
-  padding: 0 1rem 0 .85rem;
+  /* The right side ends 26px from the window edge with or without a scrollbar
+     (100vw counts the scrollbar, 100% does not), so it never shifts between sites. */
+  padding: 0 max(8px, calc(26px - (100vw - 100%))) 0 13.6px;
   background: var(--sidebar-bg, #0E0D0B);
   border-bottom: 1px solid var(--line, #2E2A24);
   font-family: var(--font-display, "Barlow Semi Condensed", "Barlow", system-ui, sans-serif);
@@ -34,13 +41,13 @@
 .tlb-sb-brand {
   display: flex;
   align-items: center;
-  gap: .6rem;
+  gap: 9.6px;
   flex: none;
-  padding-right: 1.25rem;
+  padding-right: 20px;
   border-right: 1px solid var(--line, #2E2A24);
-  height: 2rem;
+  height: 32px;
   color: var(--amber, #F2A03D);
-  font-size: 1.12rem;
+  font-size: 17.9px;
   font-weight: 700;
   letter-spacing: .02em;
   white-space: nowrap;
@@ -49,8 +56,8 @@
 .tlb-sb-logo {
   display: block;
   flex: none;
-  width: 2.05rem;
-  height: 2.05rem;
+  width: 32.8px;
+  height: 32.8px;
   border-radius: 50%;
   background: url("data:image/webp;base64,UklGRggRAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSEcEAAABoEVtmyFJ+v74Y23btm3btm3bts0r27bH5tV6d2xkRPzfYjorEXsfEROAxouiS0WWFcAmlz7/+j17KDRDTjDLcT9whr12gpPcKHBgX9JCjCGSV8FJVsRhhVfJmDjDmPgInGREgCNHMCV2bYFPQSUbgpnuJSPLF3wMKpkQzPkao7HTgg/C50Fk1tcZWGHB8+Cz4NxTDKzSYtwUmgGHaxlYbeKg2VTaJjPhUItWEQNvhW+VqAKrjLDEqi2G9aHtEQ9g/r1/ZGL1kT+qSktEgdn2ee4v0lhn5B3QVogCS109nGRKrNWirSfaAgWWuXccmaKx7sh3MZNrmijmunYsGRKbmGxzwDVLgX2GksHYzMgP1l0Lrkke8zxJBmOTp+wE3xyPjQczJjbZzHg2tCGiOGYqA5ueUrrbuUaI4hoysfmJk2cV1wBRPMBobGO0B6FSm3g8woItjXwQXuryuJsFW1vwDviaPC5iwRYXPB++FsU+DNYmC9wTWoPDiuNTYqtTGrs8XGWivhsjWx75vapUpbiega0PvBpakWLdEK19Fou1oBXJN4zMYOQXFSkOZWQWIw+EViBu1uGW8pBs6MxOOvM4gZGZjDwGvjPxgyxlwwZ46UixJyOzmbgbtLO3LeQj2BsdOSw9lZYP45Ql4cp5nM3AjAaeAV/O4VPGnET7CK6UYJGJtJwYJywEKaPYh5FZjdwTWsbjdoa8BN4CX8bhM8a8RH4MV0Iw269MeUn8aRZIVw4rBFpejMWycF0ptmFiZo1bQrvyOIwhN5EHw5c5Jz+BZ5a7NkdXlrslRzeVuzVHN/+/3JCja8pdlKPzyh2bo6PKKHZhzE3ijtCuHNYwZjetBteVYJ5RtLwYR8wF6QqCbox5ifwegpIeTzDkJfAR+HLH5Sby6HIOKwdm1VisAFcG4vow5SSxlwhKe9zMkJPAG+DLKTYwy4nZunDlINLTYj6idROHDj3OYMgIT4HvRDDfKLNcmI2YF9IJPG5hyEXgjfDo2Mli45PlwdK4RcR1BsX1DHkIvBoeFYqb+1dLOUj285xOqoDiUIYcBB4IRbWKtxjbF/k6FBU7WXxUSm1LacSizlUFxb4MLbPAPaGo3uNmFu0qeAM8ahSP11i0qeDL8FIHxM32LUN7Ar+e1QnqdZi/F0NbAnvMB4e6HRbswaIdBbstAIf6FfN+ymDNs8CP54FDEx1mfpaWmpaMT88Eh2Y6wYWJoVmB8XyIQ1NFsc0QWmxONA7aCiposMfc95MxNSNF2r1zwaPZCmz1FRljfTGSX24BKJouChzeh7RgdVgwsvdhgApaqAJ/2NckU0hWhaWQSH51iIc4tFQBbPHwzyQZQ0zJ7D9mKcUQSfLnhzYHoGivqABz7fFg/8AKQ78HdpsLEBW02ykArLD/dS91+2ncdCNt+rifur107X4rAIA6ZFDUY4ZzLLHaBptsssFqS8yBGXoVNBAAVlA4IJoMAABwMgCdASpgAGAAPjkUiEMiISEZzXaQIAOEoA1TPMql+w3xz7bu0B4jv9g+yDuAeYD9Yuor6AH9E6g30AP2A9Mz9sPgq/bz0cP/beZf2vwR/E/l37h+VX9f9oLF/0z+gHsP/E/sZ+L/MD147yfe1qBfif8t/xH5l+fXsYrDf6P1Avaf6x/svuR9NzUC8Cf7n3AP5X/Tv8/9tvzP/u/Ap8O9gD+V/1z/Zf2L8lfpa/k/+5/nf73+4XtW/N/8b/z/8l+Pv2Cfyv+if7P+6/vh/hPm99ln7N+yT+uq/fi1ePcsdjIHVK6uYQSD4m/4pSVSaiwtdRdRlPxccHHMCT+y+H3jsUB1OxroPd/UX26jjUg6wrYs4yJ6IPrZ8RcKzyYfwd3zuFAQOmR1bIwKP79DJsDQwjgm5PX+wRTbBU9ZntxL7KyVq3juWLHbs3JRpANTd4N07tG5/Py5zoZ4yIQjvEdaeOUyqi04n30lpOuvth3tMGxcStIF4GiMsvI/A5cGlk67SXWcrEWli+suX8NAtkuUs+v+/goSJ5iwGpugAP7/DW3fI1qkFCJkf4YhySTm2FJJIwdrZohH/rYw2ieSSFK6uJCAPIrXpcfR8Qi58tMJhDsSZsZ/C9v/f/BWVAS7xHAuBm8BvGL1dqT5szW1uks/MY7SddVrAAXuzFUqo9/DvU9tHDj6ePq9CULLQleHzn/S85cOU+UgDxMerHqoTmG0pV3sJfGeYfKOnhcobgA/nxAIJaGyXGE9PO5rTRxNfczvcCIjsw7yA96f+s+YCFsIBVvsUbNSgecOvXOyJBtdP62ggHdVfMkstUPUoz4TODeNqF9ZO1j5/S1Ug+1cRungih05+RM8//VUq7hQEllZOq/ciuCE/8+fDLD3rb8Xe1BBr/LkPH6ZhanNCIcnp8DCZHAOlFSRroAUDU7x+cFfmEZ+huPStk7gswBkSps9070W2ILK62rNEjXzE+eYYVwzJhzmWWzuChjOU1RzGtT8BTXkhSt9ryOEEP3pin+iYL55yIX3eoL5mOZuBpRZ6bL1/x6H74NpkrneBeU1HZ3bcmnWqsuYF//yK2fwaz8mVJy/gX/pd60+Ba+H63ZLb6/5USIsuoZBVZFxyoHGS7nmA/8+WVJuJYL9xcW9I1iRnF4cpswujq19kAICaD8RksaW2khptbZgBE57+8SWLxcH9QKcE2vjHVQNulCplzk47kokr6ArFDdgr8rH84oljyH/XN14uKxUtFaIyrtwC4mxYgua1Vl8VlPFkTN8NsNM2Oy2J+Ck0rTr2bEDChX5VuTAhS4pzJqIVWOwC2BiizRcp0LlG4lLZRCNPMXQNKRH+MYEeX7Yztraw8vNCt89o1cItO8ZE+3Q4AuW/S9EnJOWf5wU9hQ5gK3gmn1p+/PJAePFC8vTrPoizQi8A6dYbm72kf9MmVz5SffdLTzY3dmIXEjk0edF1SpdaB4rcZWg/hAjt7WNE4oI9ep5G/Kz7WeP/TclgKWCDGo28cHt83Xhp6CiYxEDKN/+TbsTyh7yUSCJbRN74jL8OyPBerxyfvobb00FGGPYko1s+vl6qoaQ6p+MJas/LEFTq5pyal5/+yOOlAWFObz2YhMce+sAW4GLS4e5ba1+tnUuqgcRi5wIii3mabY6uKGp6JTMTR61P+y1bijKKyWuzte9dALj5qvQHbywCAzr+IrnFVx9D+ijEMqQ9S5pVdYS8L7RuIB79Bry6W8KtBEdSt3cE89mBo+dAAoyIMJEIHqaE0uGdYf9uDHfauLL/uEMo1PCWwp8mPcWp4TEc0YROSuvixVt0SsdSvM9JdHflxpilRLJcz/8e9ygxvBKIxYC05aBTbEzqFZ+4Y+YsVeWFUl1p0SFaizUYEmPAS+YVbulPGtQYb9pDpnM84S4avuOUVESaaMYDSoLJsHbclI1uOCN6gG1ww7Ec35+KzJDlX1wNelf3fgxUYfVST7t9N0bjvFAtqCddCPBSvN1iPXFznSL/zeT78fx78BvT70W7BdSXpTJqDMJexbmdRxeUwfqos7YKBB4eRLfJ5qmFhRlMfnuLOWnUJoj2z3hM8R+bOMAnHqZwZApfglvsALCQDUQWa8X7ACB3hoFODp/e4OcjW/ejlqaMF5ZHI3L4TJmPym6V9L+5vmbNa+LuL8pvXtosM7Ea4zDQLlda6BT8Kd1i/y2tVQc32PjXdN1KwmwT5ZzTWQ1v9sLlv1Ix39xu2Cna+bje6oRWZsh+SvSe8gXlggzUnRRfDjGVVc+b0BzyzcX29aSWwAi1oNUAgHscTmH4ZSnm4IhxBpIIUHZfG9cQYls58njYLAVOPInop+rqvysjp/fUbob1zrZZgQ+5swsp+u+R+LfxD8BGmlObHy/+8IZ6ymp3+PGT5Na+nQ3vT6cdVYqNASTBLIGAm1pxmPI7l+RtT53A80qmsTNW/2NGngYbxX/9Of9xSSbwZ9sbvkdOKMLehoBry/6fiy+b/P5ddUg/fw+q72Kk/vfvC1b1HTT28ZeGqAnYsMadMI7ok9GHn7T928m/Hr7HB/60htppV1fYsCFM9bzTMVxcQ0RRIyNbvHalylT62eD1Wv/mKnjNHx1XsxKrVYgpAo5BglwQq1/yo4BaiwUHUVPj85+vjFVWS1QIZus0/K9pDfJ+TF0W9JGg350CK75H8TIaYEqOca7atob9uABy34VYT6Ly67xsHFZceXGkFJdAEcQtWAXE46uD75G2tXNuICM4bUxaiLpEILXnYYPsa+4zfh5mhAOk00+wJdqUo8g+yctWUcN+L1Ukn3m8V9PcL96CFUYWtDFViUdWpfOzxoOO4MOEuRCY/hgMEaX4CgoEGILQl+lPxS6U9PlJ9zuWE4TKt5kAwQs/QD1rgf/oG48FE11GbOdQG+xLasRBE8VEqqIV9M7Jsh0z9IBjWgPB6APdv8nNWFNfIlA9hVPVp3Teihvn6Fp1IHaln3cujF3B6gG2RT0RwpZd0n3zS6I9nT9Ud4Vt194vMJ1fu81Zo40JQIo58C7mS02s0/kWnkCB/HT84bGGGn9ilb/uJw/t7f//EKaO+axtYHn6X52mXeYV15kPk7Uf1wy+RMTR5BBWhFABUOYkOBpSUIgR7/LPzqqF/vyQqcBVFdFWHXP1jHGGlT6zNLwyam3flFuP6iJO5/+/sfjk0iffF0RhxMK3z3iAOnCe/CoA0mdFu+67KvRl8B/KYHSEnlFlM8LqvK2fEQ8MIXvmS5pXQakmwf9vufrUhp8wqXi3054CeGqlmgBscOiFwMGKcKsfjspjoSCHR2AzcL/1cWN77o92X09jnhUJukHtr21g3eJdRvKlyYbDB+mCHl+JUvNTQtTpbed5MHLOGOEjSkB4cQS6tiIXk3xlfGiLG/XKtOanqFZTfGn/D/I9nyIZt76XBUuymxhslfd2sehWbdvbMMkc6OKhBfDhUCizQTUPMRdIfG2fWlKCFI5XwgJ/Ee6/xNMbpTyhlVYVQsTJ5Sq4MdSlJ9WPQ/3twAs67DpLC4Uihxj6NP2bK7hD0KDGTE2TNxYiz2qsrCxkbzF4BHeWe7gjlhO+e+nCYF+gXYu58pc2Jr16BVmyceYuXpt5bHxWKMKoculMnSBj77nVa53QZBAd3TWDkm9fwaF1mDfDEKJtv+nedPs24CSgJHSuyutyRtyg0yBn5kBu5SweR83gF4qhEmuDyj/cDJeounX9XqT5uUUDcear0fyofJbkMeH00uwbXd9oa0KHeqwO3FbyFZ+kL5IZY5NZvzTvP5/I+RApT9+GqZQL88wh6l3bKjDS9ZpPPDcypWb+/y6ZgXqzvZ3Ca/HUurBJ+REGDu4FT/oPOrwnwvSH0j38b77/dsHrqL4xJE+qHtbC31+uh5LEFtLA/VBVdxbDFpen500n2XPSKaO/TCAypL+U1l7dFp6z7yycuX8ULh8a/lJ3aoksofDUFY07vKRVd81k2pyUcXobAb3U+NW3164dUHD4ChYk+YQzRiIUxhwP8FKoyLqoaqms7P2rBYE5LpEuAYqX7M+CFDTIyqjX3KGEH7wqLJFmD5rTR+7l23II8zl63fKeJoHT5eLgMkjhJfcPKvR/1aLB10Kd/XS1YpURr7WNpLsBJlzFWD98BHlku64mLDzH/jorD+c7rfjmwuBuKb55ci8sUpDdNi6HqpWWEkK1DiiYzG0eemIl1MxotsukpXR7SXtiqR6SjHI7QWwP+FegeqvjjTG5pjYrdb6vtJMC61zJm/HLRSEZ587xe01JQHi3+I76SGYthhvhOKS4xZr3R9ZWqu3HIiHhAFg9oAA") center / contain no-repeat;
   transition: transform 140ms ease;
@@ -58,28 +65,31 @@
 .tlb-sb-brand:hover .tlb-sb-logo { transform: scale(1.06); }
 
 /* Service links */
-.tlb-sb-nav { display: flex; align-items: stretch; align-self: stretch; gap: .15rem; flex: 1; min-width: 0; }
+.tlb-sb-nav { display: flex; align-items: stretch; align-self: stretch; gap: 2.4px; flex: 1; min-width: 0; }
 .tlb-sb-link {
   position: relative;
   display: flex;
   align-items: center;
-  gap: .35rem;
-  padding: 0 .8rem;
+  gap: 5.6px;
+  padding: 0 12.8px;
   color: var(--muted, #ACA596);
-  font-size: .78rem;
+  font-size: 12.5px;
   font-weight: 600;
   letter-spacing: .09em;
   text-transform: uppercase;
   white-space: nowrap;
   transition: color 120ms ease, background-color 120ms ease;
 }
+/* On its own rule and heavier than a site's own a:visited, so having opened a
+   site never recolours its tab. Hover and the current site come after it. */
+.tlb-sb-link:link, .tlb-sb-link:visited { color: var(--muted, #ACA596); }
 .tlb-sb-link:hover { color: var(--text, #EDEAE4); background: var(--surface-hover, #221F1B); }
 .tlb-sb-link[aria-current="page"] { color: var(--amber, #F2A03D); }
 .tlb-sb-link[aria-current="page"]::after {
   content: "";
   position: absolute;
-  left: .8rem;
-  right: .8rem;
+  left: 12.8px;
+  right: 12.8px;
   bottom: -1px;
   height: 2px;
   background: var(--amber, #F2A03D);
@@ -88,25 +98,26 @@
 .tlb-sb-link--site { display: none; }
 
 /* Right-hand tools */
-.tlb-sb-tools { display: flex; align-items: center; gap: .35rem; flex: none; margin-left: auto; }
+.tlb-sb-tools { display: flex; align-items: center; gap: 5.6px; flex: none; margin-left: auto; }
 .tlb-sb-site {
   display: flex;
   align-items: center;
-  gap: .35rem;
-  margin-right: .4rem;
+  gap: 5.6px;
+  margin-right: 6.4px;
   color: var(--subtle, #8B847A);
   font-family: var(--mono, "IBM Plex Mono", ui-monospace, Consolas, monospace);
-  font-size: .68rem;
+  font-size: 10.9px;
   letter-spacing: .04em;
 }
+.tlb-sb-site:link, .tlb-sb-site:visited { color: var(--subtle, #8B847A); }
 .tlb-sb-site:hover { color: var(--amber, #F2A03D); }
 
 .tlb-sb .tlb-sb-icon {
   all: unset;
   display: inline-grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
+  width: 32px;
+  height: 32px;
   color: var(--muted, #ACA596);
   border: 1px solid transparent;
   border-radius: var(--radius-md, 8px);
@@ -122,13 +133,13 @@
 .tlb-sb .tlb-sb-signin {
   display: inline-flex;
   align-items: center;
-  gap: .4rem;
-  height: 2rem;
-  padding: 0 .75rem;
+  gap: 6.4px;
+  height: 32px;
+  padding: 0 12px;
   color: #fff;
   background: #5865F2;
   border-radius: var(--radius-md, 8px);
-  font-size: .74rem;
+  font-size: 11.8px;
   font-weight: 600;
   letter-spacing: .07em;
   text-transform: uppercase;
@@ -142,15 +153,15 @@
   all: unset;
   display: inline-flex;
   align-items: center;
-  gap: .5rem;
-  height: 2rem;
-  padding: 0 .55rem 0 .25rem;
+  gap: 8px;
+  height: 32px;
+  padding: 0 8.8px 0 4px;
   color: var(--text, #EDEAE4);
   border: 1px solid transparent;
   border-radius: var(--radius-pill, 999px);
   cursor: pointer;
   font-family: var(--font-body, "IBM Plex Sans", system-ui, sans-serif);
-  font-size: .78rem;
+  font-size: 12.5px;
   font-weight: 500;
 }
 .tlb-sb .tlb-sb-user:hover, .tlb-sb .tlb-sb-user[aria-expanded="true"] { background: var(--surface-hover, #221F1B); border-color: var(--line, #2E2A24); }
@@ -159,56 +170,57 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 1.55rem;
-  height: 1.55rem;
+  width: 24.8px;
+  height: 24.8px;
   object-fit: cover;
   border-radius: 50%;
   border: 1px solid var(--line-strong, #403A32);
   background: var(--surface-raised, #1D1B18);
   color: var(--amber, #F2A03D);
-  font: 700 .7rem var(--mono, "IBM Plex Mono", ui-monospace, monospace);
+  font: 700 11.2px var(--mono, "IBM Plex Mono", ui-monospace, monospace);
 }
-.tlb-sb-user-name { max-width: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tlb-sb-user-name { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tlb-sb-account-menu {
   position: absolute;
-  top: calc(100% + .45rem);
+  top: calc(100% + 7.2px);
   right: 0;
-  min-width: 13rem;
-  padding: .35rem;
+  min-width: 208px;
+  padding: 5.6px;
   background: var(--sidebar-bg, #0E0D0B);
   border: 1px solid var(--line, #2E2A24);
   border-radius: var(--radius-lg, 10px);
   box-shadow: var(--shadow-overlay, 0 18px 44px #000000B3);
 }
 .tlb-sb-account-menu[hidden] { display: none; }
-.tlb-sb-account-head { padding: .55rem .65rem .6rem; margin-bottom: .25rem; border-bottom: 1px solid var(--line, #2E2A24); }
-.tlb-sb-account-head strong { display: block; color: var(--text, #EDEAE4); font-family: var(--font-body, system-ui, sans-serif); font-size: .85rem; }
-.tlb-sb-account-head small { color: var(--subtle, #8B847A); font-family: var(--mono, ui-monospace, monospace); font-size: .66rem; }
+.tlb-sb-account-head { padding: 8.8px 10.4px 9.6px; margin-bottom: 4px; border-bottom: 1px solid var(--line, #2E2A24); }
+.tlb-sb-account-head strong { display: block; color: var(--text, #EDEAE4); font-family: var(--font-body, system-ui, sans-serif); font-size: 13.6px; }
+.tlb-sb-account-head small { color: var(--subtle, #8B847A); font-family: var(--mono, ui-monospace, monospace); font-size: 10.6px; }
 .tlb-sb-account-menu a {
   display: block;
-  padding: .55rem .65rem;
+  padding: 8.8px 10.4px;
   color: var(--text-body, #CFC9BE);
   border-radius: var(--radius-sm, 6px);
   font-family: var(--font-body, system-ui, sans-serif);
-  font-size: .82rem;
+  font-size: 13.1px;
 }
+.tlb-sb-account-menu a:link, .tlb-sb-account-menu a:visited { color: var(--text-body, #CFC9BE); }
 .tlb-sb-account-menu a:hover { color: var(--text, #EDEAE4); background: var(--surface-hover, #221F1B); }
 
 /* Small laptops: ten links and a long name don't fit side by side. The name is
    also in the account menu. */
 @media (max-width: 1240px) {
-  .tlb-sb-link { padding: 0 .55rem; }
-  .tlb-sb-link[aria-current="page"]::after { left: .55rem; right: .55rem; }
+  .tlb-sb-link { padding: 0 8.8px; }
+  .tlb-sb-link[aria-current="page"]::after { left: 8.8px; right: 8.8px; }
   .tlb-sb-user-name { display: none; }
 }
 
 /* Phones: links move into a drop-down panel */
 @media (max-width: 1040px) {
-  .tlb-sb { gap: .75rem; padding: 0 .5rem 0 1rem; }
+  .tlb-sb { gap: 12px; padding: 0 8px 0 16px; }
   .tlb-sb-brand { border-right: 0; padding-right: 0; }
   .tlb-sb-site { display: none; }
   .tlb-sb-user-name, .tlb-sb .tlb-sb-signin span { display: none; }
-  .tlb-sb .tlb-sb-signin { padding: 0 .55rem; }
+  .tlb-sb .tlb-sb-signin { padding: 0 8.8px; }
   .tlb-sb .tlb-sb-setup span { display: inline; }
   .tlb-sb .tlb-sb-menu { display: inline-grid; }
   .tlb-sb-nav {
@@ -219,16 +231,123 @@
     right: 0;
     flex-direction: column;
     gap: 0;
-    padding: .4rem 0;
+    padding: 6.4px 0;
     background: var(--sidebar-bg, #0E0D0B);
     border-bottom: 1px solid var(--line, #2E2A24);
     box-shadow: var(--shadow-overlay, 0 18px 44px #000000B3);
   }
   .tlb-sb--open .tlb-sb-nav { display: flex; }
-  .tlb-sb-link { padding: .9rem 1.25rem; font-size: .85rem; }
+  .tlb-sb-link { padding: 14.4px 20px; font-size: 13.6px; }
   .tlb-sb-link[aria-current="page"] { background: var(--accent-soft, #F2A03D14); }
   .tlb-sb-link[aria-current="page"]::after { left: 0; right: auto; top: 0; bottom: 0; width: 3px; height: auto; }
-  .tlb-sb-link--site { display: flex; margin-top: .3rem; padding-top: 1rem; border-top: 1px solid var(--line, #2E2A24); font-family: var(--mono, "IBM Plex Mono", ui-monospace, Consolas, monospace); font-size: .75rem; letter-spacing: .04em; text-transform: none; }
+  .tlb-sb-link--site { display: flex; margin-top: 4.8px; padding-top: 16px; border-top: 1px solid var(--line, #2E2A24); font-family: var(--mono, "IBM Plex Mono", ui-monospace, Consolas, monospace); font-size: 12px; letter-spacing: .04em; text-transform: none; }
 }
 
-@media print { .tlb-sb { display: none; } }
+/*
+ * The second bar: the site's name, its pages and its actions. Every site uses
+ * these classes and adds nothing of its own to them:
+ *
+ *   <header class="tlb-sub">
+ *     <a class="tlb-sub-brand" href="/"><span class="tlb-sub-icon"><svg/></span>cTab</a>
+ *     <nav class="tlb-sub-tabs"><a class="tlb-sub-tab" aria-current="page" href="/">Home</a></nav>
+ *     <span class="tlb-sub-note">short text</span>
+ *     <div class="tlb-sub-right">actions</div>
+ *   </header>
+ *
+ * Full width and from the left, so it is in the same place whatever the width
+ * of the page below. The name is as wide as "TLB MilSim" above it, which puts
+ * the first page right under "Hub".
+ */
+.tlb-sub {
+  position: sticky;
+  top: var(--tlb-bar-h);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 20px;
+  box-sizing: border-box;
+  min-height: var(--tlb-sub-h);
+  margin: 0;
+  padding: 0 max(8px, calc(26px - (100vw - 100%))) 0 13.6px;
+  background: var(--surface-header-grad, linear-gradient(#1A1815, #171512));
+  border-bottom: 1px solid var(--line, #2E2A24);
+  font-family: var(--font-display, "Barlow Semi Condensed", "Barlow", system-ui, sans-serif);
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+}
+.tlb-sub *, .tlb-sub *::before, .tlb-sub *::after { box-sizing: border-box; }
+.tlb-sub .tlb-sub-brand {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 9px;
+  min-width: 145.4px;
+  height: 26px;
+  padding-right: 12px;
+  border-right: 1px solid var(--line, #2E2A24);
+  color: var(--text, #EDEAE4);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.tlb-sub a.tlb-sub-brand:hover { color: var(--amber, #F2A03D); }
+.tlb-sub .tlb-sub-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  color: var(--amber, #F2A03D);
+  background: var(--accent-soft, #F2A03D14);
+  border: 1px solid var(--accent-line, #F2A03D3D);
+  border-radius: 6px;
+  font-size: 13px;
+}
+.tlb-sub .tlb-sub-icon svg { display: block; width: 15px; height: 15px; }
+.tlb-sub .tlb-sub-tabs { display: flex; align-self: stretch; gap: 2.4px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.tlb-sub .tlb-sub-tabs::-webkit-scrollbar { display: none; }
+.tlb-sub .tlb-sub-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 7px;
+  min-height: calc(var(--tlb-sub-h) - 1px);
+  margin: 0;
+  padding: 0 12.8px;
+  color: var(--muted, #ACA596);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: .09em;
+  line-height: 1;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 120ms ease;
+}
+.tlb-sub .tlb-sub-tab:hover { color: var(--text, #EDEAE4); background: none; }
+.tlb-sub .tlb-sub-tab[aria-current="page"] { color: var(--amber, #F2A03D); }
+.tlb-sub .tlb-sub-tab[aria-current="page"]::after { content: ""; position: absolute; left: 12.8px; right: 12.8px; bottom: 0; height: 2px; background: currentColor; }
+.tlb-sub .tlb-sub-note { overflow: hidden; margin-left: 12.8px; color: var(--subtle, #8B847A); font-family: var(--mono, "IBM Plex Mono", ui-monospace, Consolas, monospace); font-size: 11.5px; letter-spacing: 0; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+.tlb-sub .tlb-sub-right { display: flex; align-items: center; flex: none; gap: 10px; margin-left: auto; }
+.tlb-sub a:focus-visible, .tlb-sub button:focus-visible { outline: 2px solid var(--amber, #F2A03D); outline-offset: -2px; }
+
+/* Phones: name and actions on one line, the pages on the next (swipe sideways),
+   and it scrolls away with the page. */
+@media (max-width: 1040px) { .tlb-sub { gap: 12px; padding: 0 8px 0 16px; } }
+@media (max-width: 719px) {
+  .tlb-sub { position: static; flex-wrap: wrap; gap: 0 12px; }
+  .tlb-sub .tlb-sub-brand { min-width: 0; height: var(--tlb-sub-h); border-right: 0; padding-right: 0; }
+  .tlb-sub .tlb-sub-tabs { order: 3; flex-basis: 100%; margin: 0 -8px 0 -16px; padding-left: 3px; border-top: 1px solid var(--line, #2E2A24); }
+  .tlb-sub .tlb-sub-note { display: none; }
+}
+
+@media print { .tlb-sb, .tlb-sub { display: none; } }

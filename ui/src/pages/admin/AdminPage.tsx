@@ -1,10 +1,9 @@
 import type { JSX } from "solid-js";
 import { createSignal, createMemo, createResource, Show, For, onCleanup } from "solid-js";
-import { useNavigate } from "@solidjs/router";
 import { ApiClient, ApiError, type AdminAuthConfig } from "../../data/apiClient";
 import { useI18n } from "../../hooks/useLocale";
+import { SubHeader } from "../../components/SubHeader";
 import {
-  ArrowLeftIcon,
   ShieldCheckIcon,
   // Used by coming-soon UI that is currently commented out:
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -43,7 +42,6 @@ interface AllowlistEntry {
 }
 
 export function AdminPage(): JSX.Element {
-  const navigate = useNavigate();
   const { t } = useI18n();
 
   const [allowlist, setAllowlist] = createSignal<AllowlistEntry[]>([]);
@@ -269,26 +267,7 @@ export function AdminPage(): JSX.Element {
   return (
     <div class={styles.page}>
       {/* Header */}
-      <header class={styles.header}>
-        <div class={styles.headerTop}>
-          <div class={styles.headerLeft}>
-            <button
-              class={styles.backBtn}
-              title={t("admin_back_to_recordings")}
-              onClick={() => navigate("/")}
-              type="button"
-            >
-              <ArrowLeftIcon size={16} />
-            </button>
-            <div>
-              <div class={styles.headerTitleRow}>
-                <span class={styles.headerTitle}>OCAP</span>
-                <span class={styles.headerSubtitle}>{t("admin")}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
+      <SubHeader page={t("admin")} backTitle={t("admin_back_to_recordings")} />
 
       <div class={styles.body}>
         {/* Sidebar */}

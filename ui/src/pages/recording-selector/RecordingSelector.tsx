@@ -12,6 +12,7 @@ import { LOCALES } from "../../i18n/i18n";
 import { LOCALE_LABELS } from "./constants";
 import { GlobeIcon, UsersIcon, CrosshairIcon, ChevronDownIcon, UploadIcon, SearchIcon, TagIcon, MapIcon, XIcon, GitHubIcon, ExternalLinkIcon, HeartIcon, AlertTriangleIcon, BookOpenIcon, ShieldCheckIcon } from "../../components/Icons";
 import { AuthBadge } from "../../components/AuthBadge";
+import { SubHeader } from "../../components/SubHeader";
 import { getMapColor, isRecordingReady, stripRecordingExtension } from "./helpers";
 import { StatPill, TagBadge, SortHeader } from "./components";
 import { RecordingRow } from "./RecordingRow";
@@ -295,39 +296,21 @@ export function RecordingSelector(): JSX.Element {
         </Show>
 
         {/* ── Header ── */}
-        <header class={styles.header}>
-          <div class={styles.headerRow}>
-            <div class={styles.logoArea}>
-              {/* TLB suite brand tile (same replay icon as the hub's OCAP card) */}
-              <span class={styles.brandIcon} aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="m10 8.5 5 3.5-5 3.5Z" />
-                </svg>
-              </span>
-              <Show when={customize().websiteLogo}>
-                {(logo) => {
-                  const img = <img src={logo()} height="60" alt="" />;
-                  return customize().websiteURL
-                    ? <a href={customize().websiteURL} target="_blank" rel="noopener noreferrer">{img}</a>
-                    : img;
-                }}
-              </Show>
-              <div>
-                <div class={styles.titleGroup}>
-                  <span class={styles.title}>{customize().headerTitle || "OCAP"}</span>
-                  <Show when={!customize().headerTitle}>
-                    <span class={styles.versionBadge}>v2</span>
-                  </Show>
-                </div>
-                <div class={styles.subtitle}>
-                  {customize().headerSubtitle || <>Operation Capture and Playback &middot; {recordings().length} {t("recordings")}</>}
-                </div>
-              </div>
-            </div>
-
+        <SubHeader
+          name={<>
+            <Show when={customize().websiteLogo}>
+              {(logo) => {
+                const img = <img src={logo()} height="30" alt="" />;
+                return customize().websiteURL
+                  ? <a href={customize().websiteURL} target="_blank" rel="noopener noreferrer">{img}</a>
+                  : img;
+              }}
+            </Show>
+            {customize().headerTitle || "OCAP"}
+          </>}
+          note={customize().headerSubtitle || <>Operation Capture and Playback &middot; {recordings().length} {t("recordings")}</>}
+        >
             {/* Right side: stats + language */}
-            <div class={styles.statsArea}>
               <div class={styles.statPills}>
                 <StatPill icon={<GlobeIcon />} value={uniqueMaps().length} label={t("maps_label")} />
                 <Show when={hasPlayerData()}>
@@ -416,10 +399,7 @@ export function RecordingSelector(): JSX.Element {
                   </button>
                 </Show>
               </div>
-            </div>
-          </div>
-
-        </header>
+        </SubHeader>
 
         {/* ── Filter bar (outside the header so the header can be a full-width strip) ── */}
         <div class={styles.filterBar}>
